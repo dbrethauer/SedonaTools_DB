@@ -652,7 +652,15 @@ class Model2D(Model):
         totalMass = np.sum(currentRho[(v_offset<v_cut*self.c)&(v_offset>v_min*self.c)&(temp_thetas>=theta_min)&(temp_thetas<=theta_max)]*self.volume[(v_offset<v_cut*self.c)&(v_offset>v_min*self.c)&(temp_thetas>=theta_min)&(temp_thetas<=theta_max)])
         currentRho[(v_offset<v_cut*self.c)&(v_offset>v_min*self.c)&(temp_thetas>=theta_min)&(temp_thetas<=theta_max)] *= (mass*self.m_sun)/totalMass
         return currentRho
-        
+
+	def Wedge(self,mass,theta_ej=0.2,vmin=0.05,vmax=0.4,resetGrid=False): #Based on Kawaguchi+2016 NS-BH merger
+        if resetGrid or not hasattr(self, 'vx') or not hasattr(self, 'vz'):
+            self.setGrid(vmax,vmax)
+
+		temp_thetas =  np.arctan((self.vZZ-vz0*self.c)/np.abs(self.vXX-vx0*self.c))
+		currentRho = (self.vRR**-2)*(self.time**-3)*mass*self.msun/(4*np.pi*(vmax-vmin)*self.c)
+
+		return currentRho
         
                 
     def plotProp(self,prop1,prop2=None,log1=True,log2=True,label1='Unlabeled',label2='Unlabeled',size=14,mirror=True,forceEqual=False,homologous=True,min1=None,min2=None,max1=None,max2=None,plotNegative=True):
